@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -38,6 +39,22 @@ const statusColors: Record<CallStatus, string> = {
   Failed: 'bg-red-500',
 };
 
+// A new component to render timestamp on client side only
+function ClientOnlyTimestamp({ timestamp }: { timestamp: string }) {
+  const [localeTimestamp, setLocaleTimestamp] = React.useState('');
+
+  React.useEffect(() => {
+    setLocaleTimestamp(new Date(timestamp).toLocaleString());
+  }, [timestamp]);
+
+  if (!localeTimestamp) {
+    // You can return a placeholder here if you want
+    return null;
+  }
+
+  return <>{localeTimestamp}</>;
+}
+
 export function CallsView({ calls }: CallsViewProps) {
   const [selectedCall, setSelectedCall] = React.useState<Call | null>(
     calls[0] || null
@@ -69,7 +86,7 @@ export function CallsView({ calls }: CallsViewProps) {
                   <div className="flex-1 space-y-1">
                     <p className="font-semibold">{call.customerName}</p>
                     <p className="text-sm text-muted-foreground">
-                      {new Date(call.timestamp).toLocaleString()}
+                      <ClientOnlyTimestamp timestamp={call.timestamp} />
                     </p>
                   </div>
                   <Badge
@@ -139,7 +156,7 @@ export function CallsView({ calls }: CallsViewProps) {
                     </p>
                     <p>
                       <strong>Time:</strong>{' '}
-                      {new Date(selectedCall.timestamp).toLocaleString()}
+                      <ClientOnlyTimestamp timestamp={selectedCall.timestamp} />
                     </p>
                   </div>
 
